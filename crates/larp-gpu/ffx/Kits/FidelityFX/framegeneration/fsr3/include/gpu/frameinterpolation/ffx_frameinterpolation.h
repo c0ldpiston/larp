@@ -82,10 +82,6 @@ void updateInPaintingWeight(inout FfxFloat32 fInPaintingWeight, FfxFloat32 fFact
 
 FfxFloat32 ComputeGenerationEdgeFade(FfxFloat32x2 fRectMarginPx, FfxFloat32x2 fOffsetPx)
 {
-#if defined(LARP_NO_EDGE_FADE) && LARP_NO_EDGE_FADE
-    // LARP: built without the fade (LARP_FG_EDGE_FIX off): AMD's pass as it was.
-    return 0.0f;
-#endif
     // The nearer of the two opposite warps is |offset| closer to either edge.
     // The feather is twice the displacement, at most 128 display pixels: the real
     // frame and the generated one are apart by the motion, and a short ramp

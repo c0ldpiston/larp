@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'crates\larp-gpu\ffx'
-# Every file the four builds read (dxc -P lists them), in the SDK's layout:
+# Every file the interpolation and disocclusion passes read (dxc -P lists them), in the SDK's layout:
 # ffx_frameinterpolation_callbacks_hlsl.h reaches ffx_core.h by a relative path.
 $files = @(
     'Kits\FidelityFX\api\internal\gpu\ffx_common_types.h',

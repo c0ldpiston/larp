@@ -1,21 +1,16 @@
 LARP: the screen-edge fade of FSR 3.1's interpolation pass (crates/larp-gpu/src/fgcar,
-LARP_FG_EDGE_FIX). LARP_NO_EDGE_FADE builds the pass without the fade. Applied after
-fsr3-car-disocclusion.patch by tools/vendor-ffx-fg-sources.ps1 to FidelityFX SDK v2.4.0.
+LARP_FG_EDGE_FIX). Applied by tools/vendor-ffx-fg-sources.ps1 to FidelityFX SDK v2.4.0.
 
 diff --git a/Kits/FidelityFX/framegeneration/fsr3/include/gpu/frameinterpolation/ffx_frameinterpolation.h b/Kits/FidelityFX/framegeneration/fsr3/include/gpu/frameinterpolation/ffx_frameinterpolation.h
-index 53b649d..58db266 100644
+index 53b649d..de0bdb8 100644
 --- a/Kits/FidelityFX/framegeneration/fsr3/include/gpu/frameinterpolation/ffx_frameinterpolation.h
 +++ b/Kits/FidelityFX/framegeneration/fsr3/include/gpu/frameinterpolation/ffx_frameinterpolation.h
-@@ -80,6 +80,24 @@ void updateInPaintingWeight(inout FfxFloat32 fInPaintingWeight, FfxFloat32 fFact
+@@ -80,6 +80,20 @@ void updateInPaintingWeight(inout FfxFloat32 fInPaintingWeight, FfxFloat32 fFact
      fInPaintingWeight = ffxSaturate(ffxMax(fInPaintingWeight, fFactor));
  }
  
 +FfxFloat32 ComputeGenerationEdgeFade(FfxFloat32x2 fRectMarginPx, FfxFloat32x2 fOffsetPx)
 +{
-+#if defined(LARP_NO_EDGE_FADE) && LARP_NO_EDGE_FADE
-+    // LARP: built without the fade (LARP_FG_EDGE_FIX off): AMD's pass as it was.
-+    return 0.0f;
-+#endif
 +    // The nearer of the two opposite warps is |offset| closer to either edge.
 +    // The feather is twice the displacement, at most 128 display pixels: the real
 +    // frame and the generated one are apart by the motion, and a short ramp
@@ -31,7 +26,7 @@ index 53b649d..58db266 100644
  void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolatedColor, inout FfxFloat32 fInPaintingWeight)
  {
      const FfxFloat32x2 fUvInUpscalerOutputSpace = (FfxFloat32x2(iPxPos - ColorRectBase()) + 0.5f) / ColorRectSize();
-@@ -97,6 +115,18 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
+@@ -97,6 +111,18 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
      VectorFieldEntry ofMv;
      SampleOpticalFlowMotionVectorField(fUvInScreenSpace, ofMv);
  
@@ -50,7 +45,7 @@ index 53b649d..58db266 100644
      // Binarize disucclusion factor
      FfxFloat32x2 fDisocclusionFactor = FfxFloat32x2(FFX_EQUAL(ffxSaturate(SampleDisocclusionMask(fLrUvInUpscalerOutputSpace).xy), FfxFloat32x2(1.0, 1.0)));
  
-@@ -152,7 +182,7 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
+@@ -152,7 +178,7 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
              ofT = 1;
          }
  
@@ -59,7 +54,7 @@ index 53b649d..58db266 100644
  
          FfxFloat32 fOF_Sim = NormalizedDot3(fPrevColorOF.fRaw, fCurrColorOF.fRaw);
          FfxFloat32 fGame_Sim = NormalizedDot3(fPrevColorGame.fRaw, fCurrColorGame.fRaw);
-@@ -163,7 +193,26 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
+@@ -163,7 +189,26 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
          const FfxFloat32 fFrameIndexFactor = FfxFloat32(FrameIndexSinceLastReset() < 10);
          fGameMvBias = ffxLerp(fGameMvBias, 1.0f, fFrameIndexFactor);
  
